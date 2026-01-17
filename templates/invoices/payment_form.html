@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Enregistrer un Paiement{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Enregistrer un Paiement</h1>
+    <p class="text-muted">Facture : {{ invoice.invoice_number }} - {{ invoice.client.name }}</p>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="alert alert-info">
+                        <h6 class="mb-2">Récapitulatif</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="mb-1"><strong>Montant facturé :</strong></p>
+                                <h5 class="text-primary">{{ invoice.total_amount|floatformat:2 }}DH</h5>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1"><strong>Montant déjà payé :</strong></p>
+                                <h5 class="text-success">{{ invoice.paid_amount|floatformat:2 }}DH</h5>
+                            </div>
+                        </div>
+                        <hr>
+                        <div>
+                            <p class="mb-1"><strong>Montant restant :</strong></p>
+                            <h5 class="text-warning">{{ invoice.remaining_amount|floatformat:2 }}DH</h5>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.amount.label }}</label>
+                        {{ form.amount }}
+                        <small class="form-text text-muted">Max : {{ invoice.remaining_amount|floatformat:2 }}DH</small>
+                        {% if form.amount.errors %}
+                            <div class="invalid-feedback d-block">{{ form.amount.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.payment_date.label }}</label>
+                        {{ form.payment_date }}
+                        {% if form.payment_date.errors %}
+                            <div class="invalid-feedback d-block">{{ form.payment_date.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.payment_method.label }}</label>
+                        {{ form.payment_method }}
+                        {% if form.payment_method.errors %}
+                            <div class="invalid-feedback d-block">{{ form.payment_method.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.reference.label }}</label>
+                        {{ form.reference }}
+                        <small class="form-text text-muted">Ex: Numéro de virement, numéro de chèque, etc.</small>
+                        {% if form.reference.errors %}
+                            <div class="invalid-feedback d-block">{{ form.reference.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.notes.label }}</label>
+                        {{ form.notes }}
+                        {% if form.notes.errors %}
+                            <div class="invalid-feedback d-block">{{ form.notes.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'invoice-detail' invoice.id %}" class="btn btn-secondary">Annuler</a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-check"></i> Enregistrer le paiement
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Information</h5>
+            </div>
+            <div class="card-body">
+                <h6 class="mb-2">Méthodes de paiement acceptées :</h6>
+                <ul class="small text-muted">
+                    <li>Virement bancaire</li>
+                    <li>Chèque</li>
+                    <li>Espèces</li>
+                    <li>Carte de crédit</li>
+                    <li>Autre</li>
+                </ul>
+                <hr>
+                <p class="small text-muted mb-0">
+                    <i class="fas fa-info-circle"></i> Une confirmation d'e-mail sera envoyée au client.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

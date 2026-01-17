@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Télécharger une Facture{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-cloud-upload-alt"></i> Télécharger une Facture</h1>
+    <p class="text-muted">Téléchargez une image de facture. Le texte sera extrait automatiquement.</p>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.client.label }}</label>
+                        {{ form.client }}
+                        {% if form.client.errors %}
+                            <div class="invalid-feedback d-block">{{ form.client.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">{{ form.invoice_file.label }}</label>
+                        <div class="border-3 border-dashed rounded p-4 text-center" id="dropZone">
+                            <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3 d-block"></i>
+                            <p class="mb-2">Glissez-déposez votre facture ici ou cliquez</p>
+                            <small class="text-muted">PNG, JPG, PDF (max 10MB)</small>
+                            {{ form.invoice_file }}
+                        </div>
+                        {% if form.invoice_file.errors %}
+                            <div class="invalid-feedback d-block mt-2">{{ form.invoice_file.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.notes.label }}</label>
+                        {{ form.notes }}
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'invoice-list' %}" class="btn btn-secondary">Annuler</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-upload"></i> Télécharger
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Information</h5>
+            </div>
+            <div class="card-body">
+                <h6 class="mb-2">Qu'est-ce qui sera extrait ?</h6>
+                <ul class="small text-muted">
+                    <li>Numéro de facture</li>
+                    <li>Dates (facture et échéance)</li>
+                    <li>Montants</li>
+                    <li>Texte complet de la facture</li>
+                </ul>
+                <hr>
+                <h6 class="mb-2">Formats supportés :</h6>
+                <ul class="small text-muted">
+                    <li>JPEG</li>
+                    <li>PNG</li>
+                    <li>PDF</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    #dropZone {
+        border: 2px dashed #2563eb;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    #dropZone:hover {
+        background-color: #f8fafc;
+        border-color: #1e40af;
+    }
+
+    #dropZone input[type="file"] {
+        display: none;
+    }
+</style>
+
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = dropZone.querySelector('input[type="file"]');
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.style.backgroundColor = '#f8fafc';
+    });
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.style.backgroundColor = '';
+    });
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        fileInput.files = e.dataTransfer.files;
+        dropZone.style.backgroundColor = '';
+    });
+</script>
+{% endblock %}

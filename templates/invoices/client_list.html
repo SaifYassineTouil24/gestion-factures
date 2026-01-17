@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Clients - Gestion des Factures{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="fas fa-users"></i> Clients</h1>
+    <a href="{% url 'client-create' %}" class="btn btn-primary">
+        <i class="fas fa-user-plus"></i> Nouveau client
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="d-flex gap-2">
+            <input type="text" name="search" class="form-control" placeholder="Rechercher par nom ou email..." value="{{ request.GET.search }}">
+            <button type="submit" class="btn btn-primary">Rechercher</button>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    {% for client in clients %}
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="card-title">
+                                <a href="{% url 'client-detail' client.id %}" class="text-decoration-none">
+                                    {{ client.name }}
+                                </a>
+                            </h5>
+                            <p class="text-muted mb-2">
+                                <i class="fas fa-envelope"></i> {{ client.email }}
+                            </p>
+                            {% if client.phone %}
+                                <p class="text-muted mb-2">
+                                    <i class="fas fa-phone"></i> {{ client.phone }}
+                                </p>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <a href="{% url 'client-detail' client.id %}" class="btn btn-sm btn-outline-primary me-2">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{% url 'client-update' client.id %}" class="btn btn-sm btn-outline-secondary">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h6 class="text-muted text-uppercase mb-1">Factures</h6>
+                            <h5>{{ client.invoice_count }}</h5>
+                        </div>
+                        <div class="col-6">
+                            <h6 class="text-muted text-uppercase mb-1">Montant total</h6>
+                            <h5>{{ client.total_amount|default:"0"|floatformat:0 }}€</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <i class="fas fa-inbox fa-2x mb-2 d-block"></i>
+                Aucun client trouvé. <a href="{% url 'client-create' %}">Créer un nouveau client</a>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">Première</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">Précédente</a>
+                </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">Suivante</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">Dernière</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial, sans-serif; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background-color: #16a34a; color: white; padding: 20px; text-align: center; }
+        .content { background-color: #f9fafb; padding: 20px; margin-top: 20px; }
+        .amount { font-size: 24px; color: #16a34a; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✓ Paiement Confirmé</h1>
+        </div>
+        <div class="content">
+            <p>Cher {{ client.name }},</p>
+            <p>Nous vous confirmons la réception de votre paiement pour la facture <strong>{{ invoice.invoice_number }}</strong>.</p>
+            <p><strong>Montant reçu :</strong> <span class="amount">{{ payment.amount|floatformat:2 }}€</span></p>
+            <p><strong>Date du paiement :</strong> {{ payment.payment_date|date:"d/m/Y" }}</p>
+            <p>Merci pour votre paiement promptement.</p>
+            <p style="margin-top: 30px; color: #999; font-size: 12px;">
+                Cet e-mail a été envoyé automatiquement. Veuillez ne pas répondre directement.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

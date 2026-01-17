@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  # Redis pour Celery
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+
+  # PostgreSQL (optionnel, à la place de SQLite)
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: invoice_db
+      POSTGRES_USER: invoice_user
+      POSTGRES_PASSWORD: invoice_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Application Django
+  web:
+    build: .
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=True
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - DATABASE_URL=postgresql://invoice_user:invoice_password@postgres:5432/invoice_db
+    depends_on:
+      - redis
+      - postgres
+
+  # Celery Worker
+  celery_worker:
+    build: .
+    command: celery -A invoice_management worker -l info
+    volumes:
+      - .:/app
+    environment:
+      - DEBUG=True
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - DATABASE_URL=postgresql://invoice_user:invoice_password@postgres:5432/invoice_db
+    depends_on:
+      - redis
+      - postgres
+
+  # Celery Beat
+  celery_beat:
+    build: .
+    command: celery -A invoice_management beat -l info
+    volumes:
+      - .:/app
+    environment:
+      - DEBUG=True
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - DATABASE_URL=postgresql://invoice_user:invoice_password@postgres:5432/invoice_db
+    depends_on:
+      - redis
+      - postgres
+
+volumes:
+  redis_data:
+  postgres_data:

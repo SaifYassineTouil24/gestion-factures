@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial, sans-serif; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background-color: #2563eb; color: white; padding: 20px; text-align: center; }
+        .content { background-color: #f9fafb; padding: 20px; margin-top: 20px; }
+        .amount { font-size: 24px; color: #dc2626; font-weight: bold; }
+        .button { background-color: #2563eb; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Rappel de Paiement</h1>
+        </div>
+        <div class="content">
+            <p>Cher {{ client.name }},</p>
+            <p>Nous vous rappelons que la facture <strong>{{ invoice.invoice_number }}</strong> est en attente de paiement.</p>
+            <p><strong>Montant restant :</strong> <span class="amount">{{ remaining_amount|floatformat:2 }}€</span></p>
+            <p><strong>Date d'échéance :</strong> {{ invoice.due_date|date:"d/m/Y" }}</p>
+            <p>Veuillez effectuer le paiement au plus tôt pour éviter tout frais supplémentaire.</p>
+            <a href="#" class="button">Voir la facture</a>
+            <p style="margin-top: 30px; color: #999; font-size: 12px;">
+                Cet e-mail a été envoyé automatiquement. Veuillez ne pas répondre directement.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

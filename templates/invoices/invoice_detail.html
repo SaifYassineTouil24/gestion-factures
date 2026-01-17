@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block title %}{{ invoice.invoice_number }} - Gestion des Factures{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1>{{ invoice.invoice_number }}</h1>
+        <p class="text-muted mb-0">{{ invoice.client.name }}</p>
+    </div>
+    <div>
+        <!-- Added email sending buttons -->
+        <form method="post" action="{% url 'invoice-send-email' invoice.id %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success me-2">
+                <i class="fas fa-envelope"></i> Envoyer par email
+            </button>
+        </form>
+        {% if invoice.payment_status != 'paid' %}
+            <form method="post" action="{% url 'invoice-send-reminder' invoice.id %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-warning me-2">
+                    <i class="fas fa-bell"></i> Envoyer rappel
+                </button>
+            </form>
+        {% endif %}
+        <a href="{% url 'invoice-update' invoice.id %}" class="btn btn-primary me-2">
+            <i class="fas fa-edit"></i> Éditer
+        </a>
+        <a href="{% url 'invoice-delete' invoice.id %}" class="btn btn-danger">
+            <i class="fas fa-trash"></i> Supprimer
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Informations facture -->
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Détails de la Facture</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <h6 class="text-muted text-uppercase mb-2">Date de la facture</h6>
+                        <p class="mb-0">{{ invoice.invoice_date|date:"d/m/Y" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted text-uppercase mb-2">Date d'échéance</h6>
+                        <p class="mb-0">{{ invoice.due_date|date:"d/m/Y" }}</p>
+                    </div>
+                </div>
+                {% if invoice.description %}
+                    <div class="mb-3">
+                        <h6 class="text-muted text-uppercase mb-2">Description</h6>
+                        <p class="mb-0">{{ invoice.description }}</p>
+                    </div>
+                {% endif %}
+                {% if invoice.notes %}
+                    <div class="mb-3">
+                        <h6 class="text-muted text-uppercase mb-2">Notes</h6>
+                        <p class="mb-0">{{ invoice.notes }}</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Paiements -->
+        <div class="card mb-4">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Paiements</h5>
+                <a href="{% url 'payment-create' invoice.id %}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus"></i> Ajouter un paiement
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if payments %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Montant</th>
+                                    <th>Méthode</th>
+                                    <th>Référence</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payment in payments %}
+                                    <tr>
+                                        <td>{{ payment.payment_date|date:"d/m/Y" }}</td>
+                                        <td>{{ payment.amount|floatformat:2 }}DH</td>
+                                        <td>{{ payment.get_payment_method_display }}</td>
+                                        <td>{{ payment.reference|default:"-" }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="p-3 text-center text-muted">
+                        <i class="fas fa-inbox fa-2x mb-2 d-block"></i>
+                        Aucun paiement enregistré
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Rappels -->
+        {% if reminders %}
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Historique des Rappels</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Destinataire</th>
+                                    <th>Date</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for reminder in reminders %}
+                                    <tr>
+                                        <td>{{ reminder.get_reminder_type_display }}</td>
+                                        <td>{{ reminder.recipient }}</td>
+                                        <td>{{ reminder.sent_at|date:"d/m/Y H:i" }}</td>
+                                        <td>
+                                            {% if reminder.is_sent %}
+                                                <span class="badge status-paid">Envoyé</span>
+                                            {% else %}
+                                                <span class="badge status-pending">En attente</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Résumé paiement -->
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Résumé du Paiement</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3 pb-3 border-bottom">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Montant total :</span>
+                        <strong>{{ invoice.total_amount|floatformat:2 }}DH</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Montant payé :</span>
+                        <strong class="text-success">{{ invoice.paid_amount|floatformat:2 }}DH</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Montant restant :</span>
+                        <strong class="text-danger">{{ invoice.remaining_amount|floatformat:2 }}DH</strong>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <h6 class="text-muted text-uppercase mb-2">Statut</h6>
+                    <p class="mb-0">
+                        {% if invoice.payment_status == 'paid' %}
+                            <span class="badge status-paid">Payée</span>
+                        {% elif invoice.payment_status == 'pending' %}
+                            <span class="badge status-pending">En attente</span>
+                        {% elif invoice.payment_status == 'partial' %}
+                            <span class="badge status-partial">Partiellement payée</span>
+                        {% elif invoice.payment_status == 'overdue' %}
+                            <span class="badge status-overdue">En retard</span>
+                        {% endif %}
+                    </p>
+                </div>
+
+                {% if invoice.is_overdue %}
+                    <div class="alert alert-danger mb-0">
+                        <i class="fas fa-exclamation-triangle"></i> En retard de {{ invoice.days_until_due|absolute }} jours
+                    </div>
+                {% else %}
+                    <div class="alert alert-info mb-0">
+                        <i class="fas fa-calendar-alt"></i> Échéance dans {{ invoice.days_until_due }} jours
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Image de facture -->
+        {% if invoice.invoice_file %}
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Fichier de Facture</h5>
+                </div>
+                <div class="card-body text-center">
+                    <img src="{{ invoice.invoice_file.url }}" alt="{{ invoice.invoice_number }}" class="img-fluid rounded" style="max-height: 400px;">
+                    <a href="{% url 'invoice-download' invoice.id %}" class="btn btn-sm btn-outline-primary mt-3">
+                        <i class="fas fa-download"></i> Télécharger
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Texte OCR -->
+        {% if invoice.extracted_text %}
+            <div class="card mt-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Texte Extrait (OCR)</h5>
+                </div>
+                <div class="card-body">
+                    <small class="text-muted" style="white-space: pre-wrap;">{{ invoice.extracted_text }}</small>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
